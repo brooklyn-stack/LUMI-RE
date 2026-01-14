@@ -1,0 +1,1340 @@
+<!DOCTYPE html>
+<html lang="en" class="scroll-smooth">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>LUMIÈRE | Cinematic Dining Experience</title>
+    
+    <!-- React & ReactDOM -->
+    <script crossorigin src="https://unpkg.com/react@18/umd/react.development.js"></script>
+    <script crossorigin src="https://unpkg.com/react-dom@18/umd/react-dom.development.js"></script>
+    
+    <!-- Babel for JSX -->
+    <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+    
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
+    
+    <!-- GSAP & ScrollTrigger -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/ScrollTrigger.min.js"></script>
+    
+    <!-- Lucide Icons -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+
+    <!-- Custom Styles -->
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Cinzel:wght@400;600;800&family=Playfair+Display:ital,wght@0,400;0,700;1,400&family=Manrope:wght@200;300;400;600&display=swap');
+
+        :root {
+            --color-gold: #D4AF37;
+            --color-dark: #0a0a0a;
+            --color-charcoal: #121212;
+        }
+
+        body {
+            background-color: var(--color-dark);
+            color: #f3f4f6;
+            font-family: 'Manrope', sans-serif;
+            overflow-x: hidden;
+        }
+
+        h1, h2, h3, .font-display {
+            font-family: 'Cinzel', serif;
+        }
+
+        .font-serif-italic {
+            font-family: 'Playfair Display', serif;
+            font-style: italic;
+        }
+
+        /* Custom Scrollbar */
+        ::-webkit-scrollbar {
+            width: 8px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #0a0a0a;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #333;
+            border-radius: 4px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: var(--color-gold);
+        }
+
+        /* Utilities */
+        .text-gold { color: var(--color-gold); }
+        .bg-gold { background-color: var(--color-gold); }
+        .border-gold { border-color: var(--color-gold); }
+        
+        .glass-panel {
+            background: rgba(18, 18, 18, 0.7);
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+            border: 1px solid rgba(255, 255, 255, 0.05);
+        }
+
+        .hero-text-shadow {
+            text-shadow: 0 4px 30px rgba(0,0,0,0.8);
+        }
+
+        /* Textured Typography */
+        .text-texture-gold {
+            background-image: linear-gradient(
+                to bottom,
+                #F8F0C6 0%,
+                #D4AF37 40%,
+                #AA8929 60%,
+                #5E4B17 100%
+            );
+            background-size: 100% 100%;
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            filter: drop-shadow(0 2px 0px rgba(0,0,0,0.5));
+            position: relative;
+        }
+        
+        /* 3D Motion Layers */
+        .parallax-wrapper {
+            perspective: 2000px;
+            overflow: hidden;
+        }
+        .parallax-layer {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            will-change: transform;
+        }
+        
+        .particle {
+            position: absolute;
+            background: radial-gradient(circle, rgba(212, 175, 55, 0.8) 0%, rgba(0,0,0,0) 70%);
+            border-radius: 50%;
+            opacity: 0;
+            animation: float 10s infinite ease-in-out;
+        }
+
+        @keyframes float {
+            0% { transform: translateY(0) scale(1); opacity: 0; }
+            50% { opacity: 0.6; }
+            100% { transform: translateY(-100px) scale(0); opacity: 0; }
+        }
+
+        /* 3D Flip Sequence Styles */
+        .hero-sequence-container {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            width: 80vw;
+            height: 80vh;
+            transform-style: preserve-3d;
+            perspective: 2000px;
+            z-index: 0;
+        }
+        
+        .sequence-card {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-size: cover;
+            background-position: center;
+            border-radius: 8px;
+            box-shadow: 0 20px 50px rgba(0,0,0,0.8);
+            transform-origin: center center;
+            opacity: 0;
+            will-change: transform, opacity;
+            filter: brightness(0.6) contrast(1.2);
+            border: 1px solid rgba(212, 175, 55, 0.1);
+        }
+
+        /* Smooth Scroll Content Wrapper */
+        .smooth-content {
+            will-change: transform;
+        }
+
+        .loader {
+            border-top-color: var(--color-gold);
+            -webkit-animation: spinner 1.5s linear infinite;
+            animation: spinner 1.5s linear infinite;
+        }
+        @keyframes spinner {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+        
+        /* 3D Perspective Container */
+        .perspective-container {
+            perspective: 1000px;
+        }
+        .card-3d {
+            transition: transform 0.5s ease;
+            transform-style: preserve-3d;
+        }
+        .card-3d:hover {
+            transform: rotateX(5deg) rotateY(5deg);
+        }
+        
+        .transform-style-3d {
+            transform-style: preserve-3d;
+        }
+    </style>
+</head>
+<body>
+    <div id="root"></div>
+
+    <script type="text/babel">
+        const { useState, useEffect, useRef, useContext, createContext, useMemo } = React;
+
+        // --- MOCK BACKEND SERVICE (Simulating Supabase) ---
+        const MOCK_DELAY = 600; // Simulate network latency
+
+        const initialMenu = [
+            { id: 1, name: "Truffle Arancini", category: "Starters", price: 18, description: "Wild mushroom risotto, black truffle aioli, parmesan crisp.", image: "https://images.unsplash.com/photo-1541544741938-0af808871cc0?q=80&w=2069&auto=format&fit=crop" },
+            { id: 2, name: "Wagyu Beef Carpaccio", category: "Starters", price: 24, description: "Thinly sliced A5 Wagyu, capers, truffle oil, arugula.", image: "https://images.unsplash.com/photo-1559847844-5315695dadae?q=80&w=2058&auto=format&fit=crop" },
+            { id: 3, name: "Pan-Seared Scallops", category: "Mains", price: 38, description: "Cauliflower purée, crispy pancetta, lemon butter emulsion.", image: "https://images.unsplash.com/photo-1599084993091-1cb5c0721cc6?q=80&w=2070&auto=format&fit=crop" },
+            { id: 4, name: "Herb-Crusted Lamb Rack", category: "Mains", price: 45, description: "Fondant potatoes, seasonal greens, red wine reduction.", image: "https://images.unsplash.com/photo-1544510808-91bcbee1df55?q=80&w=2070&auto=format&fit=crop" },
+            { id: 5, name: "Dark Chocolate Fondant", category: "Desserts", price: 16, description: "Molten center, raspberry coulis, vanilla bean gelato.", image: "https://images.unsplash.com/photo-1624353365286-3f8d62daad51?q=80&w=2070&auto=format&fit=crop" },
+        ];
+
+        const initialReviews = [
+            { id: 1, name: "James Peterson", rating: 5, comment: "Absolutely stunning atmosphere. The scallops were divine.", status: "approved", date: "2023-10-15" },
+            { id: 2, name: "Sarah Jenkins", rating: 4, comment: "Great service, though the waiting time was a bit long.", status: "approved", date: "2023-11-02" },
+            { id: 3, name: "Michael Chang", rating: 5, comment: "Best dining experience in the city. A true masterpiece.", status: "approved", date: "2023-12-10" }
+        ];
+
+        class MockSupabaseService {
+            constructor() {
+                this.initData();
+            }
+
+            initData() {
+                if (!localStorage.getItem('lumiere_menu')) {
+                    localStorage.setItem('lumiere_menu', JSON.stringify(initialMenu));
+                }
+                if (!localStorage.getItem('lumiere_reservations')) {
+                    localStorage.setItem('lumiere_reservations', JSON.stringify([]));
+                }
+                if (!localStorage.getItem('lumiere_reviews')) {
+                    localStorage.setItem('lumiere_reviews', JSON.stringify(initialReviews));
+                }
+                if (!localStorage.getItem('lumiere_users')) {
+                    // Create default admin: email: admin@lumiere.com, password: admin
+                    localStorage.setItem('lumiere_users', JSON.stringify([
+                        { id: 'admin-1', email: 'admin@lumiere.com', password: 'admin', role: 'admin', name: 'Admin User' }
+                    ]));
+                }
+            }
+
+            async login(email, password) {
+                return new Promise((resolve, reject) => {
+                    setTimeout(() => {
+                        const users = JSON.parse(localStorage.getItem('lumiere_users'));
+                        const user = users.find(u => u.email === email && u.password === password);
+                        if (user) {
+                            const { password, ...safeUser } = user;
+                            resolve({ user: safeUser, error: null });
+                        } else {
+                            resolve({ user: null, error: "Invalid credentials" });
+                        }
+                    }, MOCK_DELAY);
+                });
+            }
+
+            async getMenu() {
+                return new Promise(resolve => {
+                    setTimeout(() => resolve(JSON.parse(localStorage.getItem('lumiere_menu'))), MOCK_DELAY);
+                });
+            }
+
+            async addMenuItem(item) {
+                return new Promise(resolve => {
+                    setTimeout(() => {
+                        const menu = JSON.parse(localStorage.getItem('lumiere_menu'));
+                        const newItem = { ...item, id: Date.now() };
+                        menu.push(newItem);
+                        localStorage.setItem('lumiere_menu', JSON.stringify(menu));
+                        resolve(newItem);
+                    }, MOCK_DELAY);
+                });
+            }
+
+            async deleteMenuItem(id) {
+                return new Promise(resolve => {
+                    setTimeout(() => {
+                        let menu = JSON.parse(localStorage.getItem('lumiere_menu'));
+                        menu = menu.filter(item => item.id !== id);
+                        localStorage.setItem('lumiere_menu', JSON.stringify(menu));
+                        resolve(true);
+                    }, MOCK_DELAY);
+                });
+            }
+
+            async createReservation(data) {
+                return new Promise(resolve => {
+                    setTimeout(() => {
+                        const reservations = JSON.parse(localStorage.getItem('lumiere_reservations'));
+                        const newRes = { ...data, id: Date.now(), status: 'pending', createdAt: new Date().toISOString() };
+                        reservations.push(newRes);
+                        localStorage.setItem('lumiere_reservations', JSON.stringify(reservations));
+                        resolve(newRes);
+                    }, MOCK_DELAY);
+                });
+            }
+
+            async getReservations() {
+                return new Promise(resolve => {
+                    setTimeout(() => resolve(JSON.parse(localStorage.getItem('lumiere_reservations')).reverse()), MOCK_DELAY);
+                });
+            }
+            
+            async updateReservationStatus(id, status) {
+                 return new Promise(resolve => {
+                    setTimeout(() => {
+                        let reservations = JSON.parse(localStorage.getItem('lumiere_reservations'));
+                        reservations = reservations.map(r => r.id === id ? { ...r, status } : r);
+                        localStorage.setItem('lumiere_reservations', JSON.stringify(reservations));
+                        resolve(true);
+                    }, MOCK_DELAY);
+                });
+            }
+
+            async getReviews() {
+                return new Promise(resolve => {
+                    setTimeout(() => resolve(JSON.parse(localStorage.getItem('lumiere_reviews'))), MOCK_DELAY);
+                });
+            }
+
+            async addReview(review) {
+                return new Promise(resolve => {
+                    setTimeout(() => {
+                        const reviews = JSON.parse(localStorage.getItem('lumiere_reviews'));
+                        const newReview = { ...review, id: Date.now(), status: 'pending', date: new Date().toISOString().split('T')[0] };
+                        reviews.push(newReview);
+                        localStorage.setItem('lumiere_reviews', JSON.stringify(reviews));
+                        resolve(newReview);
+                    }, MOCK_DELAY);
+                });
+            }
+
+            async updateReviewStatus(id, status) {
+                return new Promise(resolve => {
+                    setTimeout(() => {
+                        let reviews = JSON.parse(localStorage.getItem('lumiere_reviews'));
+                        reviews = reviews.map(r => r.id === id ? { ...r, status } : r);
+                        localStorage.setItem('lumiere_reviews', JSON.stringify(reviews));
+                        resolve(true);
+                    }, MOCK_DELAY);
+                });
+            }
+        }
+
+        const db = new MockSupabaseService();
+
+        // --- APP CONTEXT ---
+        const AppContext = createContext();
+
+        const AppProvider = ({ children }) => {
+            const [user, setUser] = useState(null);
+            const [view, setView] = useState('home'); // home, menu, reservations, admin, login
+            const [loading, setLoading] = useState(false);
+            const [notification, setNotification] = useState(null);
+
+            const showNotification = (msg, type = 'success') => {
+                setNotification({ msg, type });
+                setTimeout(() => setNotification(null), 4000);
+            };
+
+            const login = async (email, password) => {
+                setLoading(true);
+                const { user: u, error } = await db.login(email, password);
+                setLoading(false);
+                if (error) {
+                    showNotification(error, 'error');
+                    return false;
+                }
+                setUser(u);
+                setView(u.role === 'admin' ? 'admin' : 'home');
+                showNotification(`Welcome back, ${u.name}`);
+                return true;
+            };
+
+            const logout = () => {
+                setUser(null);
+                setView('home');
+                showNotification("Logged out successfully");
+            };
+
+            return (
+                <AppContext.Provider value={{ user, view, setView, loading, setLoading, login, logout, showNotification }}>
+                    {children}
+                    {notification && (
+                        <div className={`fixed bottom-4 right-4 p-4 rounded-lg shadow-xl z-50 text-white animate-bounce ${notification.type === 'error' ? 'bg-red-600' : 'bg-green-600'}`}>
+                            {notification.msg}
+                        </div>
+                    )}
+                </AppContext.Provider>
+            );
+        };
+
+        // --- COMPONENTS ---
+
+        const Nav = () => {
+            const { user, view, setView, logout } = useContext(AppContext);
+            const [isScrolled, setIsScrolled] = useState(false);
+            const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+
+            useEffect(() => {
+                const handleScroll = () => setIsScrolled(window.scrollY > 50);
+                window.addEventListener('scroll', handleScroll);
+                return () => window.removeEventListener('scroll', handleScroll);
+            }, []);
+
+            const navLinks = [
+                { id: 'home', label: 'Home' },
+                { id: 'menu', label: 'Menu' },
+                { id: 'reservations', label: 'Reservations' },
+                { id: 'reviews', label: 'Reviews' },
+                { id: 'location', label: 'Location' },
+            ];
+
+            return (
+                <nav className={`fixed w-full z-50 transition-all duration-500 ${isScrolled ? 'bg-black/90 backdrop-blur-md py-4 border-b border-white/10' : 'bg-transparent py-6'}`}>
+                    <div className="container mx-auto px-6 flex justify-between items-center">
+                        <div className="text-2xl font-bold tracking-widest cursor-pointer" onClick={() => setView('home')}>
+                            LUMIÈRE
+                        </div>
+
+                        {/* Desktop Nav */}
+                        <div className="hidden md:flex items-center space-x-8">
+                            {navLinks.map(link => (
+                                <button 
+                                    key={link.id}
+                                    onClick={() => setView(link.id)}
+                                    className={`text-sm uppercase tracking-widest hover:text-gold transition-colors ${view === link.id ? 'text-gold' : 'text-gray-300'}`}
+                                >
+                                    {link.label}
+                                </button>
+                            ))}
+                            {user ? (
+                                <div className="flex items-center space-x-4 ml-6">
+                                    <span className="text-xs text-gray-400">Hi, {user.name}</span>
+                                    {user.role === 'admin' && (
+                                        <button onClick={() => setView('admin')} className="text-sm text-gold hover:underline">Dashboard</button>
+                                    )}
+                                    <button onClick={logout} className="text-sm hover:text-white">Logout</button>
+                                </div>
+                            ) : (
+                                <button onClick={() => setView('login')} className="ml-6 border border-gold text-gold px-6 py-2 rounded-full hover:bg-gold hover:text-black transition-all duration-300">
+                                    Login
+                                </button>
+                            )}
+                        </div>
+
+                        {/* Mobile Toggle */}
+                        <button className="md:hidden text-white" onClick={() => setMobileMenuOpen(!mobileMenuOpen)}>
+                            <i data-lucide={mobileMenuOpen ? "x" : "menu"}></i>
+                        </button>
+                    </div>
+
+                    {/* Mobile Menu */}
+                    {mobileMenuOpen && (
+                        <div className="md:hidden absolute top-full left-0 w-full bg-black/95 backdrop-blur-xl border-b border-white/10 p-6 flex flex-col space-y-4 animate-fade-in">
+                            {navLinks.map(link => (
+                                <button 
+                                    key={link.id}
+                                    onClick={() => { setView(link.id); setMobileMenuOpen(false); }}
+                                    className="text-left text-lg font-display"
+                                >
+                                    {link.label}
+                                </button>
+                            ))}
+                             {user ? (
+                                <>
+                                    {user.role === 'admin' && (
+                                        <button onClick={() => { setView('admin'); setMobileMenuOpen(false); }} className="text-left text-gold">Admin Dashboard</button>
+                                    )}
+                                    <button onClick={() => { logout(); setMobileMenuOpen(false); }} className="text-left text-gray-400">Logout</button>
+                                </>
+                            ) : (
+                                <button onClick={() => { setView('login'); setMobileMenuOpen(false); }} className="text-left text-gold">Login</button>
+                            )}
+                        </div>
+                    )}
+                </nav>
+            );
+        };
+
+        const Hero = () => {
+            const { setView } = useContext(AppContext);
+            const containerRef = useRef(null);
+            const contentRef = useRef(null);
+            const sequenceRef = useRef(null);
+            
+            // Sequence Images
+            const images = [
+                "https://images.unsplash.com/photo-1514362545857-3bc16549766b?q=80&w=2070&auto=format&fit=crop", // Atmosphere
+                "https://images.unsplash.com/photo-1559339352-11d035aa65de?q=80&w=1974&auto=format&fit=crop", // Action/Pouring
+                "https://images.unsplash.com/photo-1550966871-3ed3c47e2ce2?q=80&w=2070&auto=format&fit=crop"  // Plating/Detail
+            ];
+
+            useEffect(() => {
+                // Initial Animations
+                const tl = gsap.timeline();
+                
+                // 1. Text Entrance
+                tl.fromTo(".hero-title", 
+                    { y: 100, opacity: 0, rotateX: 20 },
+                    { y: 0, opacity: 1, rotateX: 0, duration: 1.5, ease: "power4.out", delay: 0.2 }
+                )
+                .fromTo(".hero-subtitle", 
+                    { y: 50, opacity: 0 },
+                    { y: 0, opacity: 1, duration: 1.2, ease: "power3.out" }, "-=1.0"
+                )
+                .fromTo(".hero-btn", 
+                    { y: 30, opacity: 0 },
+                    { y: 0, opacity: 1, duration: 1, ease: "power2.out" }, "-=0.8"
+                );
+
+                // 2. 3D Card Sequence Entrance (Fan out)
+                const cards = gsap.utils.toArray(".sequence-card");
+                gsap.fromTo(cards, 
+                    { z: -500, opacity: 0, rotationY: 90 },
+                    { 
+                        z: (i) => -100 * i, 
+                        opacity: (i) => 1 - (i * 0.2), 
+                        rotationY: (i) => i * 5 - 5, // Slight fan
+                        duration: 1.5, 
+                        stagger: 0.2, 
+                        ease: "power3.out",
+                        delay: 0.5
+                    }
+                );
+
+                // Interactive 3D Motion (Mouse Move)
+                const handleMouseMove = (e) => {
+                    const { clientX, clientY } = e;
+                    const xPos = (clientX / window.innerWidth - 0.5) * 2; // -1 to 1
+                    const yPos = (clientY / window.innerHeight - 0.5) * 2;
+
+                    // Move Content Text
+                    gsap.to(contentRef.current, {
+                        x: xPos * 20,
+                        y: yPos * 20,
+                        rotateY: xPos * 5,
+                        rotateX: -yPos * 5,
+                        duration: 1,
+                        ease: "power2.out"
+                    });
+
+                    // Move Background Sequence (Parallax + Rotation)
+                    gsap.to(sequenceRef.current, {
+                        rotationY: xPos * 10,
+                        rotationX: -yPos * 10,
+                        x: -xPos * 30,
+                        y: -yPos * 30,
+                        duration: 1.2,
+                        ease: "power2.out"
+                    });
+
+                    // Individual Card Offset (Parallax Depth inside the stack)
+                    cards.forEach((card, i) => {
+                        gsap.to(card, {
+                            x: xPos * (30 + i * 10), // Further cards move more
+                            y: yPos * (20 + i * 5),
+                            rotationZ: xPos * (2 + i),
+                            duration: 1,
+                            ease: "power2.out"
+                        });
+                    });
+                };
+
+                window.addEventListener('mousemove', handleMouseMove);
+                
+                // Scroll Trigger for Sequence Flip
+                // As user scrolls, the cards flip through like a rolodex
+                ScrollTrigger.create({
+                    trigger: containerRef.current,
+                    start: "top top",
+                    end: "bottom top",
+                    scrub: 1,
+                    onUpdate: (self) => {
+                        // self.progress 0 to 1
+                        // We want to rotate the stack and fade out front cards
+                        const progress = self.progress;
+                        
+                        gsap.to(sequenceRef.current, {
+                            z: 200 * progress, // Move closer
+                            y: -100 * progress,
+                            opacity: 1 - progress,
+                            overwrite: 'auto'
+                        });
+
+                        cards.forEach((card, i) => {
+                            // Complex 3D Flip on Scroll
+                            gsap.to(card, {
+                                rotationX: -20 * progress * (i + 1),
+                                z: (i * -100) + (progress * 500), // Push through Z space
+                                opacity: 1 - (progress * 2) - (i * 0.2), // Fade out
+                                overwrite: 'auto'
+                            });
+                        });
+                    }
+                });
+
+                return () => window.removeEventListener('mousemove', handleMouseMove);
+            }, []);
+
+            return (
+                <section ref={containerRef} className="relative h-screen w-full overflow-hidden flex items-center justify-center parallax-wrapper bg-black">
+                    
+                    {/* Layer 0: Deep Background Gradient */}
+                    <div className="absolute inset-0 bg-gradient-to-b from-black via-gray-900 to-black z-0"></div>
+
+                    {/* Layer 1: 3D Image Sequence (Flip Cards) */}
+                    <div ref={sequenceRef} className="hero-sequence-container pointer-events-none">
+                        {images.map((img, i) => (
+                            <div 
+                                key={i} 
+                                className="sequence-card"
+                                style={{ 
+                                    backgroundImage: `url(${img})`,
+                                    zIndex: 10 - i 
+                                }}
+                            >
+                                <div className="absolute inset-0 bg-black/40"></div>
+                            </div>
+                        ))}
+                    </div>
+
+                    {/* Layer 2: Floating Particles */}
+                    <div className="absolute inset-0 z-10 pointer-events-none mix-blend-screen">
+                        {[...Array(20)].map((_, i) => (
+                            <div key={i} className="particle" style={{
+                                width: Math.random() * 4 + 1 + 'px',
+                                height: Math.random() * 4 + 1 + 'px',
+                                top: Math.random() * 100 + '%',
+                                left: Math.random() * 100 + '%',
+                                animationDuration: (Math.random() * 15 + 10) + 's',
+                                animationDelay: (Math.random() * 5) + 's',
+                                background: `rgba(212, 175, 55, ${Math.random() * 0.5 + 0.2})`
+                            }}></div>
+                        ))}
+                    </div>
+
+                    {/* Layer 3: Main Content (3D Text) */}
+                    <div ref={contentRef} className="relative z-20 text-center px-6 max-w-5xl mx-auto perspective-container">
+                        <div className="transform-style-3d">
+                            <p className="hero-subtitle font-serif-italic text-2xl md:text-3xl text-gold mb-6 tracking-wide drop-shadow-lg filter blur-[0.5px]">
+                                Experience the Extraordinary
+                            </p>
+                            <h1 className="hero-title text-6xl md:text-8xl lg:text-9xl font-black mb-10 leading-[0.9] tracking-tighter mix-blend-overlay opacity-90">
+                                TASTE THE <br/> 
+                                <span className="text-texture-gold font-display opacity-100 mix-blend-normal">ELEGANCE</span>
+                            </h1>
+                            <div className="hero-btn flex flex-col md:flex-row items-center justify-center gap-8 mt-12 transform-style-3d">
+                                <button 
+                                    onClick={() => setView('reservations')} 
+                                    className="group relative px-10 py-4 bg-black/30 backdrop-blur-md border border-gold text-gold font-bold uppercase tracking-[0.2em] transition-all hover:scale-105 hover:shadow-[0_0_30px_rgba(212,175,55,0.3)] overflow-hidden"
+                                >
+                                    <span className="absolute inset-0 w-full h-full bg-gold/10 transform -translate-x-full group-hover:translate-x-0 transition-transform duration-500 ease-out"></span>
+                                    <span className="relative z-10">Book a Table</span>
+                                </button>
+                                <button 
+                                    onClick={() => setView('menu')} 
+                                    className="group px-10 py-4 text-white font-bold uppercase tracking-[0.2em] hover:text-gold transition-colors duration-300 flex items-center gap-2 text-shadow-sm"
+                                >
+                                    <span>View Menu</span>
+                                    <i data-lucide="arrow-right" className="w-4 h-4 transform group-hover:translate-x-2 transition-transform"></i>
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+
+                    {/* Scroll Indicator */}
+                    <div className="absolute bottom-10 left-1/2 transform -translate-x-1/2 z-20 flex flex-col items-center gap-2 opacity-60 hover:opacity-100 transition-opacity">
+                        <span className="text-[10px] uppercase tracking-widest text-white animate-pulse">Scroll</span>
+                        <div className="w-[1px] h-12 bg-gradient-to-b from-gold to-transparent"></div>
+                    </div>
+                </section>
+            );
+        };
+
+        const AboutSection = () => {
+             useEffect(() => {
+                gsap.from(".about-img", {
+                    scrollTrigger: { trigger: ".about-section", start: "top 70%" },
+                    x: -100, opacity: 0, duration: 1.2, ease: "power3.out"
+                });
+                gsap.from(".about-text", {
+                    scrollTrigger: { trigger: ".about-section", start: "top 70%" },
+                    x: 100, opacity: 0, duration: 1.2, ease: "power3.out", delay: 0.2
+                });
+            }, []);
+
+            return (
+                <section className="about-section py-24 px-6 bg-charcoal relative overflow-hidden">
+                    <div className="container mx-auto grid md:grid-cols-2 gap-16 items-center">
+                        <div className="about-img relative h-[500px] w-full perspective-container">
+                            <img src="https://images.unsplash.com/photo-1600565193348-f74bd3c7ccdf?q=80&w=2070&auto=format&fit=crop" 
+                                 className="card-3d w-full h-full object-cover rounded-sm shadow-2xl" alt="Chef Plating" />
+                            <div className="absolute -bottom-10 -right-10 w-48 h-48 bg-gold/10 backdrop-blur-md border border-gold/20 p-6 hidden md:flex items-center justify-center rounded-full">
+                                <span className="font-serif-italic text-gold text-xl text-center">Michelin Star <br/> 2024</span>
+                            </div>
+                        </div>
+                        <div className="about-text">
+                            <h2 className="text-gold uppercase tracking-widest text-sm mb-2">Our Story</h2>
+                            <h3 className="text-4xl md:text-5xl font-display mb-8">Culinary Artistry <br/> Meets Atmosphere</h3>
+                            <p className="text-gray-400 text-lg mb-6 leading-relaxed">
+                                At Lumière, we believe dining is not just about sustenance, but a theatrical event. 
+                                Our ingredients are sourced from the finest local purveyors, treated with respect, 
+                                and transformed into dishes that challenge and delight the senses.
+                            </p>
+                            <p className="text-gray-400 text-lg mb-8 leading-relaxed">
+                                Chef Alexander Thorne brings twenty years of global experience to create a menu 
+                                that bridges the gap between classic French technique and modern innovation.
+                            </p>
+                            <div className="flex items-center space-x-4">
+                                <img src="https://randomuser.me/api/portraits/men/32.jpg" className="w-16 h-16 rounded-full border-2 border-gold" alt="Chef" />
+                                <div>
+                                    <p className="text-white font-bold">Alexander Thorne</p>
+                                    <p className="text-gold text-sm">Executive Chef</p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+            );
+        }
+
+        const MenuPage = () => {
+            const [menu, setMenu] = useState([]);
+            const [activeCategory, setActiveCategory] = useState("All");
+
+            useEffect(() => {
+                db.getMenu().then(setMenu);
+            }, []);
+
+            const categories = ["All", ...new Set(menu.map(item => item.category))];
+            
+            const filteredMenu = activeCategory === "All" ? menu : menu.filter(item => item.category === activeCategory);
+
+            return (
+                <div className="pt-32 pb-24 px-6 min-h-screen bg-neutral-900">
+                    <div className="container mx-auto">
+                        <div className="text-center mb-16">
+                            <h2 className="text-5xl font-display mb-4">Our Menu</h2>
+                            <p className="text-gray-400">Curated specifically for the season</p>
+                        </div>
+
+                        {/* Category Filter */}
+                        <div className="flex flex-wrap justify-center gap-6 mb-16">
+                            {categories.map(cat => (
+                                <button 
+                                    key={cat}
+                                    onClick={() => setActiveCategory(cat)}
+                                    className={`text-sm uppercase tracking-widest px-4 py-2 transition-all ${activeCategory === cat ? 'text-black bg-gold' : 'text-gray-400 hover:text-white border border-transparent hover:border-white/20'}`}
+                                >
+                                    {cat}
+                                </button>
+                            ))}
+                        </div>
+
+                        {/* Menu Grid */}
+                        <div className="grid md:grid-cols-2 gap-x-12 gap-y-16 max-w-5xl mx-auto">
+                            {filteredMenu.map((item, index) => (
+                                <div key={item.id} className="group flex items-start justify-between border-b border-white/10 pb-8 hover:border-gold/50 transition-colors">
+                                    <div className="flex-1 pr-8">
+                                        <div className="flex justify-between items-baseline mb-2">
+                                            <h3 className="text-2xl font-display group-hover:text-gold transition-colors">{item.name}</h3>
+                                            <span className="text-xl font-serif-italic text-gold">${item.price}</span>
+                                        </div>
+                                        <p className="text-gray-400 text-sm leading-relaxed mb-4">{item.description}</p>
+                                    </div>
+                                    <div className="w-24 h-24 flex-shrink-0 overflow-hidden rounded-lg">
+                                        <img src={item.image} alt={item.name} className="w-full h-full object-cover transform group-hover:scale-110 transition-transform duration-700" />
+                                    </div>
+                                </div>
+                            ))}
+                        </div>
+                    </div>
+                </div>
+            );
+        };
+
+        const ReservationsPage = () => {
+            const { showNotification } = useContext(AppContext);
+            const [formData, setFormData] = useState({ name: '', email: '', date: '', time: '', guests: 2, requests: '' });
+            const [isSubmitting, setIsSubmitting] = useState(false);
+
+            const handleSubmit = async (e) => {
+                e.preventDefault();
+                setIsSubmitting(true);
+                await db.createReservation(formData);
+                setIsSubmitting(false);
+                showNotification("Reservation requested successfully! We will confirm shortly.");
+                setFormData({ name: '', email: '', date: '', time: '', guests: 2, requests: '' });
+            };
+
+            return (
+                <div className="pt-32 pb-24 px-6 min-h-screen relative flex items-center">
+                    <div className="absolute inset-0 z-0">
+                         <div className="absolute inset-0 bg-black/70 z-10"></div>
+                        <img src="https://images.unsplash.com/photo-1550966871-3ed3c47e2ce2?q=80&w=2070&auto=format&fit=crop" className="w-full h-full object-cover" alt="Dining Room" />
+                    </div>
+
+                    <div className="container mx-auto relative z-20">
+                        <div className="max-w-2xl mx-auto glass-panel p-8 md:p-12 rounded-xl shadow-2xl">
+                            <h2 className="text-4xl font-display text-center mb-2">Book a Table</h2>
+                            <p className="text-center text-gray-300 mb-8">Secure your spot for an unforgettable evening</p>
+
+                            <form onSubmit={handleSubmit} className="space-y-6">
+                                <div className="grid md:grid-cols-2 gap-6">
+                                    <div className="space-y-2">
+                                        <label className="text-xs uppercase tracking-widest text-gold">Name</label>
+                                        <input 
+                                            required 
+                                            type="text" 
+                                            className="w-full bg-white/5 border border-white/10 rounded p-3 text-white focus:outline-none focus:border-gold transition-colors"
+                                            value={formData.name}
+                                            onChange={e => setFormData({...formData, name: e.target.value})}
+                                        />
+                                    </div>
+                                    <div className="space-y-2">
+                                        <label className="text-xs uppercase tracking-widest text-gold">Email</label>
+                                        <input 
+                                            required 
+                                            type="email" 
+                                            className="w-full bg-white/5 border border-white/10 rounded p-3 text-white focus:outline-none focus:border-gold transition-colors"
+                                            value={formData.email}
+                                            onChange={e => setFormData({...formData, email: e.target.value})}
+                                        />
+                                    </div>
+                                </div>
+
+                                <div className="grid grid-cols-3 gap-6">
+                                    <div className="space-y-2">
+                                        <label className="text-xs uppercase tracking-widest text-gold">Date</label>
+                                        <input 
+                                            required 
+                                            type="date" 
+                                            className="w-full bg-white/5 border border-white/10 rounded p-3 text-white focus:outline-none focus:border-gold transition-colors"
+                                            value={formData.date}
+                                            onChange={e => setFormData({...formData, date: e.target.value})}
+                                        />
+                                    </div>
+                                    <div className="space-y-2">
+                                        <label className="text-xs uppercase tracking-widest text-gold">Time</label>
+                                        <select 
+                                            required 
+                                            className="w-full bg-white/5 border border-white/10 rounded p-3 text-white focus:outline-none focus:border-gold transition-colors [&>option]:text-black"
+                                            value={formData.time}
+                                            onChange={e => setFormData({...formData, time: e.target.value})}
+                                        >
+                                            <option value="">Select</option>
+                                            <option value="17:00">5:00 PM</option>
+                                            <option value="17:30">5:30 PM</option>
+                                            <option value="18:00">6:00 PM</option>
+                                            <option value="18:30">6:30 PM</option>
+                                            <option value="19:00">7:00 PM</option>
+                                            <option value="19:30">7:30 PM</option>
+                                            <option value="20:00">8:00 PM</option>
+                                            <option value="20:30">8:30 PM</option>
+                                            <option value="21:00">9:00 PM</option>
+                                        </select>
+                                    </div>
+                                    <div className="space-y-2">
+                                        <label className="text-xs uppercase tracking-widest text-gold">Guests</label>
+                                        <input 
+                                            required 
+                                            type="number" 
+                                            min="1" 
+                                            max="12"
+                                            className="w-full bg-white/5 border border-white/10 rounded p-3 text-white focus:outline-none focus:border-gold transition-colors"
+                                            value={formData.guests}
+                                            onChange={e => setFormData({...formData, guests: e.target.value})}
+                                        />
+                                    </div>
+                                </div>
+
+                                <div className="space-y-2">
+                                    <label className="text-xs uppercase tracking-widest text-gold">Special Requests</label>
+                                    <textarea 
+                                        rows="3"
+                                        className="w-full bg-white/5 border border-white/10 rounded p-3 text-white focus:outline-none focus:border-gold transition-colors"
+                                        value={formData.requests}
+                                        onChange={e => setFormData({...formData, requests: e.target.value})}
+                                        placeholder="Allergies, special occasions, seating preference..."
+                                    ></textarea>
+                                </div>
+
+                                <button 
+                                    type="submit" 
+                                    disabled={isSubmitting}
+                                    className="w-full bg-gold text-black font-bold uppercase tracking-widest py-4 hover:bg-white transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
+                                >
+                                    {isSubmitting ? 'Confirming...' : 'Confirm Reservation'}
+                                </button>
+                            </form>
+                        </div>
+                    </div>
+                </div>
+            );
+        };
+
+        const ReviewsPage = () => {
+            const { showNotification } = useContext(AppContext);
+            const [reviews, setReviews] = useState([]);
+            const [newReview, setNewReview] = useState({ name: '', rating: 5, comment: '' });
+            const [submitting, setSubmitting] = useState(false);
+
+            useEffect(() => {
+                db.getReviews().then(all => {
+                    // Only show approved reviews
+                    setReviews(all.filter(r => r.status === 'approved'));
+                });
+            }, []);
+
+            const handleSubmit = async (e) => {
+                e.preventDefault();
+                setSubmitting(true);
+                await db.addReview(newReview);
+                setSubmitting(false);
+                showNotification("Review submitted for moderation");
+                setNewReview({ name: '', rating: 5, comment: '' });
+            };
+
+            return (
+                <div className="pt-32 pb-24 px-6 min-h-screen bg-neutral-900">
+                    <div className="container mx-auto">
+                        <div className="text-center mb-16">
+                            <h2 className="text-5xl font-display mb-4">Guest Reviews</h2>
+                            <p className="text-gray-400">What our patrons are saying</p>
+                        </div>
+
+                        <div className="grid md:grid-cols-2 gap-12 max-w-5xl mx-auto">
+                            {/* Reviews List */}
+                            <div className="space-y-6">
+                                {reviews.length === 0 ? <p className="text-gray-500">No reviews yet.</p> : reviews.map(r => (
+                                    <div key={r.id} className="bg-white/5 p-6 rounded-lg border border-white/5">
+                                        <div className="flex justify-between mb-2">
+                                            <h4 className="font-bold text-white">{r.name}</h4>
+                                            <div className="text-gold">{'★'.repeat(r.rating)}</div>
+                                        </div>
+                                        <p className="text-gray-400 text-sm mb-2">{r.comment}</p>
+                                        <p className="text-xs text-gray-600">{r.date}</p>
+                                    </div>
+                                ))}
+                            </div>
+
+                            {/* Submit Form */}
+                            <div className="h-fit glass-panel p-8 rounded-xl sticky top-32">
+                                <h3 className="text-2xl font-display mb-6">Leave a Review</h3>
+                                <form onSubmit={handleSubmit} className="space-y-4">
+                                    <input 
+                                        className="w-full bg-black/50 border border-white/10 rounded p-3 text-white" 
+                                        placeholder="Your Name" 
+                                        required
+                                        value={newReview.name}
+                                        onChange={e => setNewReview({...newReview, name: e.target.value})}
+                                    />
+                                    <select 
+                                        className="w-full bg-black/50 border border-white/10 rounded p-3 text-white" 
+                                        value={newReview.rating}
+                                        onChange={e => setNewReview({...newReview, rating: Number(e.target.value)})}
+                                    >
+                                        <option value="5">★★★★★ Excellent</option>
+                                        <option value="4">★★★★ Good</option>
+                                        <option value="3">★★★ Average</option>
+                                        <option value="2">★★ Poor</option>
+                                        <option value="1">★ Terrible</option>
+                                    </select>
+                                    <textarea 
+                                        className="w-full bg-black/50 border border-white/10 rounded p-3 text-white" 
+                                        placeholder="Tell us about your experience..." 
+                                        rows="4"
+                                        required
+                                        value={newReview.comment}
+                                        onChange={e => setNewReview({...newReview, comment: e.target.value})}
+                                    ></textarea>
+                                    <button 
+                                        type="submit" 
+                                        disabled={submitting}
+                                        className="w-full bg-gold text-black font-bold py-3 rounded hover:bg-white transition-colors"
+                                    >
+                                        {submitting ? 'Submitting...' : 'Submit Review'}
+                                    </button>
+                                </form>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            );
+        };
+
+        const LocationPage = () => {
+             return (
+                <div className="pt-32 pb-0 min-h-screen bg-black flex flex-col">
+                    <div className="container mx-auto px-6 mb-12 text-center">
+                        <h2 className="text-5xl font-display mb-4">Location</h2>
+                        <p className="text-gray-400">Visit us in the heart of the district</p>
+                    </div>
+                    
+                    <div className="flex-grow w-full relative h-96 md:h-auto min-h-[500px]">
+                        <iframe 
+                            src="https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d387190.2798902705!2d-74.25986790365967!3d40.697670067823786!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x89c24fa5d33f083b%3A0xc80b8f06e177fe62!2sNew%20York%2C%20NY%2C%20USA!5e0!3m2!1sen!2sca!4v1634586417561!5m2!1sen!2sca" 
+                            className="absolute inset-0 w-full h-full grayscale opacity-80 hover:opacity-100 transition-opacity duration-500" 
+                            allowFullScreen="" 
+                            loading="lazy"
+                        ></iframe>
+                        
+                        <div className="absolute bottom-8 left-6 md:left-12 glass-panel p-6 max-w-xs rounded-lg">
+                            <h4 className="text-gold font-bold mb-2">Lumière Restaurant</h4>
+                            <p className="text-gray-300 text-sm mb-1">123 Culinary Avenue</p>
+                            <p className="text-gray-300 text-sm">New York, NY 10012</p>
+                            <div className="mt-4 flex gap-4">
+                                <a href="#" className="text-white hover:text-gold"><i data-lucide="instagram"></i></a>
+                                <a href="#" className="text-white hover:text-gold"><i data-lucide="facebook"></i></a>
+                                <a href="#" className="text-white hover:text-gold"><i data-lucide="twitter"></i></a>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            );
+        };
+
+        const LoginPage = () => {
+            const { login } = useContext(AppContext);
+            const [email, setEmail] = useState('admin@lumiere.com');
+            const [password, setPassword] = useState('admin');
+
+            const handleSubmit = async (e) => {
+                e.preventDefault();
+                await login(email, password);
+            };
+
+            return (
+                <div className="min-h-screen flex items-center justify-center bg-black px-6">
+                    <div className="max-w-md w-full glass-panel p-8 rounded-lg border border-gold/20">
+                        <div className="text-center mb-8">
+                            <h2 className="text-3xl font-display text-white">Welcome Back</h2>
+                            <p className="text-gray-400 text-sm mt-2">Sign in to manage your reservations</p>
+                            <div className="mt-4 p-2 bg-yellow-900/30 border border-yellow-700/50 rounded text-xs text-yellow-200">
+                                <p><strong>Demo Admin:</strong> admin@lumiere.com / admin</p>
+                            </div>
+                        </div>
+
+                        <form onSubmit={handleSubmit} className="space-y-6">
+                            <div>
+                                <label className="block text-xs uppercase text-gray-500 mb-1">Email</label>
+                                <input 
+                                    type="email" 
+                                    className="w-full bg-black/50 border border-gray-800 rounded p-3 text-white focus:border-gold focus:outline-none"
+                                    value={email}
+                                    onChange={e => setEmail(e.target.value)}
+                                />
+                            </div>
+                            <div>
+                                <label className="block text-xs uppercase text-gray-500 mb-1">Password</label>
+                                <input 
+                                    type="password" 
+                                    className="w-full bg-black/50 border border-gray-800 rounded p-3 text-white focus:border-gold focus:outline-none"
+                                    value={password}
+                                    onChange={e => setPassword(e.target.value)}
+                                />
+                            </div>
+                            <button type="submit" className="w-full bg-gold text-black font-bold py-3 rounded hover:bg-white transition-colors">
+                                Sign In
+                            </button>
+                        </form>
+                    </div>
+                </div>
+            );
+        };
+
+        const AdminDashboard = () => {
+            const { user, showNotification } = useContext(AppContext);
+            const [tab, setTab] = useState('reservations');
+            const [reservations, setReservations] = useState([]);
+            const [menuItems, setMenuItems] = useState([]);
+            const [reviews, setReviews] = useState([]);
+            const [newMenuItem, setNewMenuItem] = useState({ name: '', price: '', category: 'Starters', description: '', image: '' });
+
+            useEffect(() => {
+                loadData();
+            }, []);
+
+            const loadData = async () => {
+                const res = await db.getReservations();
+                const menu = await db.getMenu();
+                const revs = await db.getReviews();
+                setReservations(res);
+                setMenuItems(menu);
+                setReviews(revs);
+            };
+
+            const handleStatusChange = async (id, status) => {
+                await db.updateReservationStatus(id, status);
+                showNotification(`Reservation ${status}`);
+                loadData();
+            };
+
+             const handleReviewStatus = async (id, status) => {
+                await db.updateReviewStatus(id, status);
+                showNotification(`Review ${status}`);
+                loadData();
+            };
+
+            const handleAddMenuItem = async (e) => {
+                e.preventDefault();
+                if(!newMenuItem.name || !newMenuItem.price) return;
+                await db.addMenuItem(newMenuItem);
+                showNotification("Menu item added");
+                setNewMenuItem({ name: '', price: '', category: 'Starters', description: '', image: '' });
+                loadData();
+            };
+
+            const handleDeleteMenuItem = async (id) => {
+                await db.deleteMenuItem(id);
+                showNotification("Menu item deleted");
+                loadData();
+            };
+
+            if (!user || user.role !== 'admin') return <div className="pt-32 text-center">Access Denied</div>;
+
+            return (
+                <div className="pt-28 pb-12 px-6 min-h-screen bg-neutral-900">
+                    <div className="container mx-auto">
+                        <div className="flex flex-col md:flex-row justify-between items-end mb-8 border-b border-gray-800 pb-6">
+                            <div>
+                                <h2 className="text-3xl font-display text-white">Admin Dashboard</h2>
+                                <p className="text-gray-400">Manage restaurant operations</p>
+                            </div>
+                            <div className="flex flex-wrap gap-2 mt-4 md:mt-0">
+                                {['reservations', 'menu', 'reviews'].map(t => (
+                                    <button 
+                                        key={t}
+                                        onClick={() => setTab(t)}
+                                        className={`px-4 py-2 rounded capitalize ${tab === t ? 'bg-gold text-black' : 'bg-gray-800 text-gray-300'}`}
+                                    >
+                                        {t}
+                                    </button>
+                                ))}
+                            </div>
+                        </div>
+
+                        {tab === 'reservations' && (
+                            <div className="bg-gray-900 rounded-lg border border-gray-800 overflow-hidden">
+                                <div className="overflow-x-auto">
+                                    <table className="w-full text-left text-sm text-gray-400">
+                                        <thead className="bg-black text-gray-200 uppercase font-bold">
+                                            <tr>
+                                                <th className="px-6 py-4">Guest</th>
+                                                <th className="px-6 py-4">Date & Time</th>
+                                                <th className="px-6 py-4">Guests</th>
+                                                <th className="px-6 py-4">Status</th>
+                                                <th className="px-6 py-4">Actions</th>
+                                            </tr>
+                                        </thead>
+                                        <tbody className="divide-y divide-gray-800">
+                                            {reservations.map(res => (
+                                                <tr key={res.id} className="hover:bg-gray-800/50">
+                                                    <td className="px-6 py-4">
+                                                        <p className="text-white font-bold">{res.name}</p>
+                                                        <p className="text-xs">{res.email}</p>
+                                                    </td>
+                                                    <td className="px-6 py-4">{res.date} at {res.time}</td>
+                                                    <td className="px-6 py-4">{res.guests} ppl</td>
+                                                    <td className="px-6 py-4">
+                                                        <span className={`px-2 py-1 rounded text-xs font-bold uppercase ${
+                                                            res.status === 'confirmed' ? 'bg-green-900 text-green-300' : 
+                                                            res.status === 'cancelled' ? 'bg-red-900 text-red-300' : 'bg-yellow-900 text-yellow-300'
+                                                        }`}>
+                                                            {res.status}
+                                                        </span>
+                                                    </td>
+                                                    <td className="px-6 py-4 flex space-x-2">
+                                                        {res.status === 'pending' && (
+                                                            <>
+                                                                <button onClick={() => handleStatusChange(res.id, 'confirmed')} className="text-green-400 hover:text-green-300" title="Approve"><i data-lucide="check"></i></button>
+                                                                <button onClick={() => handleStatusChange(res.id, 'cancelled')} className="text-red-400 hover:text-red-300" title="Reject"><i data-lucide="x"></i></button>
+                                                            </>
+                                                        )}
+                                                    </td>
+                                                </tr>
+                                            ))}
+                                            {reservations.length === 0 && (
+                                                <tr><td colSpan="5" className="px-6 py-8 text-center">No reservations found.</td></tr>
+                                            )}
+                                        </tbody>
+                                    </table>
+                                </div>
+                            </div>
+                        )}
+                        
+                        {tab === 'menu' && (
+                            <div className="grid lg:grid-cols-3 gap-8">
+                                <div className="lg:col-span-2 space-y-4">
+                                    {menuItems.map(item => (
+                                        <div key={item.id} className="bg-gray-900 p-4 rounded border border-gray-800 flex justify-between items-center">
+                                            <div className="flex items-center space-x-4">
+                                                <img src={item.image} className="w-12 h-12 rounded object-cover" />
+                                                <div>
+                                                    <p className="text-white font-bold">{item.name}</p>
+                                                    <p className="text-xs text-gray-500">{item.category} • ${item.price}</p>
+                                                </div>
+                                            </div>
+                                            <button onClick={() => handleDeleteMenuItem(item.id)} className="text-red-500 hover:text-red-400 p-2"><i data-lucide="trash-2"></i></button>
+                                        </div>
+                                    ))}
+                                </div>
+                                
+                                <div className="bg-gray-900 p-6 rounded border border-gray-800 h-fit">
+                                    <h3 className="text-xl text-white font-display mb-4">Add Item</h3>
+                                    <form onSubmit={handleAddMenuItem} className="space-y-4">
+                                        <input className="w-full bg-black border border-gray-700 p-2 rounded text-white" placeholder="Name" value={newMenuItem.name} onChange={e => setNewMenuItem({...newMenuItem, name: e.target.value})} />
+                                        <div className="flex gap-2">
+                                            <input className="w-1/2 bg-black border border-gray-700 p-2 rounded text-white" type="number" placeholder="Price" value={newMenuItem.price} onChange={e => setNewMenuItem({...newMenuItem, price: e.target.value})} />
+                                            <select className="w-1/2 bg-black border border-gray-700 p-2 rounded text-white" value={newMenuItem.category} onChange={e => setNewMenuItem({...newMenuItem, category: e.target.value})}>
+                                                <option>Starters</option>
+                                                <option>Mains</option>
+                                                <option>Desserts</option>
+                                                <option>Drinks</option>
+                                            </select>
+                                        </div>
+                                        <textarea className="w-full bg-black border border-gray-700 p-2 rounded text-white" placeholder="Description" rows="2" value={newMenuItem.description} onChange={e => setNewMenuItem({...newMenuItem, description: e.target.value})}></textarea>
+                                        <input className="w-full bg-black border border-gray-700 p-2 rounded text-white" placeholder="Image URL" value={newMenuItem.image} onChange={e => setNewMenuItem({...newMenuItem, image: e.target.value})} />
+                                        <button type="submit" className="w-full bg-gold text-black font-bold py-2 rounded">Add Item</button>
+                                    </form>
+                                </div>
+                            </div>
+                        )}
+
+                        {tab === 'reviews' && (
+                             <div className="bg-gray-900 rounded-lg border border-gray-800 overflow-hidden">
+                                <div className="overflow-x-auto">
+                                    <table className="w-full text-left text-sm text-gray-400">
+                                        <thead className="bg-black text-gray-200 uppercase font-bold">
+                                            <tr>
+                                                <th className="px-6 py-4">Reviewer</th>
+                                                <th className="px-6 py-4">Rating</th>
+                                                <th className="px-6 py-4">Comment</th>
+                                                <th className="px-6 py-4">Status</th>
+                                                <th className="px-6 py-4">Actions</th>
+                                            </tr>
+                                        </thead>
+                                        <tbody className="divide-y divide-gray-800">
+                                            {reviews.map(r => (
+                                                <tr key={r.id} className="hover:bg-gray-800/50">
+                                                    <td className="px-6 py-4 text-white font-bold">{r.name}</td>
+                                                    <td className="px-6 py-4 text-gold">{'★'.repeat(r.rating)}</td>
+                                                    <td className="px-6 py-4 max-w-xs truncate" title={r.comment}>{r.comment}</td>
+                                                    <td className="px-6 py-4">
+                                                         <span className={`px-2 py-1 rounded text-xs font-bold uppercase ${
+                                                            r.status === 'approved' ? 'bg-green-900 text-green-300' : 
+                                                            r.status === 'rejected' ? 'bg-red-900 text-red-300' : 'bg-yellow-900 text-yellow-300'
+                                                        }`}>
+                                                            {r.status}
+                                                        </span>
+                                                    </td>
+                                                    <td className="px-6 py-4 flex space-x-2">
+                                                        {r.status === 'pending' && (
+                                                            <>
+                                                                <button onClick={() => handleReviewStatus(r.id, 'approved')} className="text-green-400 hover:text-green-300" title="Approve"><i data-lucide="check"></i></button>
+                                                                <button onClick={() => handleReviewStatus(r.id, 'rejected')} className="text-red-400 hover:text-red-300" title="Reject"><i data-lucide="x"></i></button>
+                                                            </>
+                                                        )}
+                                                    </td>
+                                                </tr>
+                                            ))}
+                                             {reviews.length === 0 && (
+                                                <tr><td colSpan="5" className="px-6 py-8 text-center">No reviews found.</td></tr>
+                                            )}
+                                        </tbody>
+                                    </table>
+                                </div>
+                            </div>
+                        )}
+                    </div>
+                </div>
+            );
+        };
+
+        const Footer = () => (
+            <footer className="bg-black py-16 px-6 border-t border-white/10">
+                <div className="container mx-auto grid md:grid-cols-4 gap-12">
+                    <div className="col-span-1 md:col-span-2">
+                        <h2 className="text-3xl font-display text-white mb-4">LUMIÈRE</h2>
+                        <p className="text-gray-500 max-w-sm">
+                            An immersive culinary journey in the heart of the city. 
+                            Experience flavors redefined through passion and precision.
+                        </p>
+                    </div>
+                    <div>
+                        <h4 className="text-gold uppercase tracking-widest text-xs mb-4">Contact</h4>
+                        <p className="text-gray-400 mb-1">123 Culinary Ave, Metro City</p>
+                        <p className="text-gray-400 mb-1">+1 (555) 123-4567</p>
+                        <p className="text-gray-400">reservations@lumiere.com</p>
+                    </div>
+                    <div>
+                        <h4 className="text-gold uppercase tracking-widest text-xs mb-4">Hours</h4>
+                        <p className="text-gray-400 mb-1">Tue - Thu: 5pm - 10pm</p>
+                        <p className="text-gray-400 mb-1">Fri - Sat: 5pm - 11pm</p>
+                        <p className="text-gray-400">Sun - Mon: Closed</p>
+                    </div>
+                </div>
+                <div className="container mx-auto mt-16 pt-8 border-t border-white/5 text-center text-gray-600 text-sm">
+                    &copy; 2024 Lumière Restaurant. All rights reserved. Built for Demo Purposes.
+                </div>
+            </footer>
+        );
+
+        const App = () => {
+            const { view } = useContext(AppContext);
+
+            useEffect(() => {
+                // Initialize Lucide icons on view change
+                if(window.lucide) window.lucide.createIcons();
+                // Reset scroll
+                window.scrollTo(0,0);
+            }, [view]);
+
+            return (
+                <div className="min-h-screen flex flex-col">
+                    <Nav />
+                    <main className="flex-grow">
+                        {view === 'home' && (
+                            <>
+                                <Hero />
+                                <AboutSection />
+                            </>
+                        )}
+                        {view === 'menu' && <MenuPage />}
+                        {view === 'reservations' && <ReservationsPage />}
+                        {view === 'reviews' && <ReviewsPage />}
+                        {view === 'location' && <LocationPage />}
+                        {view === 'login' && <LoginPage />}
+                        {view === 'admin' && <AdminDashboard />}
+                    </main>
+                    {view !== 'login' && view !== 'admin' && <Footer />}
+                </div>
+            );
+        };
+
+        const Root = () => (
+            <AppProvider>
+                <App />
+            </AppProvider>
+        );
+
+        const root = ReactDOM.createRoot(document.getElementById('root'));
+        root.render(<Root />);
+    </script>
+</body>
+</html>
